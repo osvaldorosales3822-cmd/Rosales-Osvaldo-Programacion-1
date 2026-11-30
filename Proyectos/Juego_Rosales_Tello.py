@@ -1,10 +1,12 @@
-#"24 de noviembre"
+#Nombre Osvaldo Yahir 
+#Codigo 223038226
+#26 de Noviembre 2026
 
 """
-Talkeo! Mision Campus - version 0.2
+Talkeo! Mision Campus - version 0.3
 Programacion I (V2213) - CUGDL
-Cambios respecto a v0.1: separado en funciones, mapa 4x4, limites del mapa,
-reto de IA en los Beacons y equipo guardado en una lista.
+Cambios respecto a v0.2: validacion de todas las entradas con funciones
+(leer_opcion_valida y leer_numero_rango).
 """
 
 import random
@@ -41,9 +43,31 @@ def mostrar_dashboard(mapa, fila, col, energia, puntos, equipo):
         print(linea)
 
 
-def leer_numero(mensaje):
-    # pide un numero y lo convierte a entero
-    return int(input(mensaje))
+def leer_opcion_valida(mensaje, opciones):
+    # pide una opcion y repite hasta que sea una de las permitidas
+    while True:
+        entrada = input(mensaje).strip().upper()
+        if entrada == "":
+            print("  [!] Error: no puedes dejar el campo vacio.")
+            continue
+        if entrada not in opciones:
+            print("  [!] Opcion no valida. Elige entre:", ", ".join(opciones))
+            continue
+        return entrada
+
+
+def leer_numero_rango(mensaje, minimo, maximo):
+    # pide un entero y revisa con isdigit() que sea numero y este en rango
+    while True:
+        dato = input(mensaje).strip()
+        if not dato.isdigit():
+            print("  [!] Escribe solo un numero entero.")
+            continue
+        numero = int(dato)
+        if numero < minimo or numero > maximo:
+            print("  [!] Fuera de rango, escribe entre", minimo, "y", maximo)
+            continue
+        return numero
 
 
 def activar_beacon(puntos, energia):
@@ -52,7 +76,7 @@ def activar_beacon(puntos, energia):
     print("1) Convocatorias y Emprendimiento")
     print("2) Tramites SIIAU")
     print("3) Objetos Perdidos")
-    resp = leer_numero("Opcion: ")
+    resp = leer_numero_rango("Opcion (1-3): ", 1, 3)
     if resp == 1:
         print("Correcto! +35 puntos")
         puntos += 35
@@ -74,7 +98,7 @@ def activar_colaboracion(equipo, puntos):
     print("\n>>> ESPACIO DE COLABORACION")
     for i in range(len(candidatos)):
         print(i + 1, candidatos[i])
-    sel = leer_numero("A quien invitas?: ")
+    sel = leer_numero_rango("A quien invitas? (1-4): ", 1, len(candidatos))
     equipo.append(candidatos[sel - 1])
     puntos += 30
     print("Se unio:", candidatos[sel - 1])
@@ -91,7 +115,7 @@ def jugar():
 
     while energia > 0:
         mostrar_dashboard(mapa, fila, col, energia, puntos, equipo)
-        mov = input("Movimiento (W/A/S/D): ").upper()
+        mov = leer_opcion_valida("Movimiento (W/A/S/D): ", ["W", "A", "S", "D"])
 
         nueva_fila = fila
         nueva_col = col
@@ -135,23 +159,18 @@ mostrar_reglas()
 jugar()
 
 # ==============================================================================
-# BITACORA - QUE OCURRIO CON ESTA VERSION (v0.2)
+# BITACORA - QUE OCURRIO CON ESTA VERSION (v0.3)
 # ------------------------------------------------------------------------------
-# - Ya se corrigio el problema de los bordes: ahora el programa avisa y no deja
-#   salir del mapa de 4x4 (ya no hay IndexError ni "teletransporte").
-# - Se paso a funciones y el codigo quedo mas ordenado, pero al probarlo si
-#   escribia una letra en lugar de un numero en el reto del Beacon el programa
-#   se cerraba con "ValueError" (int() no valida nada). Tambien fallaba si
-#   escribia 7 en la lista de candidatos (IndexError) o 0 (tomaba el ultimo).
-# - Si escribia una tecla distinta de WASD, el turno se gastaba sin moverme.
-# - Se podia invitar dos veces a la misma carrera y contaba como 2 aliados,
-#   asi que ganar era demasiado facil.
-# - Los Beacons y Espacios C seguian sin vaciarse despues de usarlos, por lo que
-#   volvia a haber puntos infinitos pasando por la misma casilla.
-# - Faltaba una opcion para salir (Q), preguntar si se quiere volver a jugar y
-#   un resumen final de la partida.
-# CONCLUSION: la estructura ya sirve. Para la version final falta validar toda
-# entrada con funciones (leer_opcion_valida y leer_numero_rango con .isdigit()),
-# evitar aliados repetidos, limpiar las casillas usadas y agregar varios eventos
-# aleatorios de Beacon para que no sea siempre la misma pregunta.
+# - Se crearon leer_opcion_valida() y leer_numero_rango(). Ya no se cierra el
+#   programa con ValueError o IndexError al escribir letras, vacios o numeros
+#   fuera de la lista de candidatos. Probado con "abc", "", "0", "7" y simbolos.
+# - Las teclas que no son WASD ya no gastan turno, simplemente se vuelve a pedir.
+# - Sigue pendiente: los Beacons y Espacios C no se vacian despues de usarse
+#   (puntos infinitos), se puede invitar a la misma carrera dos veces y contar
+#   como 2 aliados, no hay forma de salir con Q, y el Beacon siempre hace la
+#   misma pregunta.
+# - Se noto que al jugar varias veces la pregunta repetida se vuelve aburrida y
+#   que ganar es muy facil por culpa de los aliados repetidos.
+# SIGUIENTE PASO: limpiar las casillas usadas, evitar aliados duplicados y
+# agregar la opcion de salir.
 # ==============================================================================
