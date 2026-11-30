@@ -1,12 +1,12 @@
 #Nombre Osvaldo Yahir 
 #Codigo 223038226
-#26 de Noviembre 2026
+#27 de Noviembre 2026
 
 """
-Talkeo! Mision Campus - version 0.3
+Talkeo! Mision Campus - version 0.4
 Programacion I (V2213) - CUGDL
-Cambios respecto a v0.2: validacion de todas las entradas con funciones
-(leer_opcion_valida y leer_numero_rango).
+Cambios respecto a v0.3: casillas usadas se limpian, aliados sin duplicar,
+opcion Q para salir.
 """
 
 import random
@@ -16,8 +16,8 @@ def mostrar_reglas():
     print("=" * 50)
     print("TALKEO! MISION CAMPUS CUGDL")
     print("=" * 50)
-    print("Muevete con W/A/S/D. Cada paso cuesta 1 de energia.")
-    print("Gana llegando a M con 100 puntos y 2 aliados.")
+    print("Muevete con W/A/S/D (Q para salir). Cada paso cuesta 1 de energia.")
+    print("Gana llegando a M con 100 puntos y 2 aliados distintos.")
     print("Pierdes si te quedas sin energia.")
 
 
@@ -32,19 +32,23 @@ def crear_mapa():
 
 
 def mostrar_dashboard(mapa, fila, col, energia, puntos, equipo):
-    print("\nEnergia:", energia, "| Puntos:", puntos, "| Aliados:", len(equipo))
+    print("\n" + "-" * 50)
+    print("Energia:", energia, "| Puntos:", puntos, "| Aliados:", len(equipo), "/ 2")
     for f in range(len(mapa)):
-        linea = ""
+        linea = "  "
         for c in range(len(mapa[f])):
             if f == fila and c == col:
                 linea += "[TU] "
             else:
                 linea += "[ " + mapa[f][c] + "] "
         print(linea)
+    if len(equipo) > 0:
+        print("Equipo:")
+        for i, m in enumerate(equipo, start=1):
+            print("  ", i, m)
 
 
 def leer_opcion_valida(mensaje, opciones):
-    # pide una opcion y repite hasta que sea una de las permitidas
     while True:
         entrada = input(mensaje).strip().upper()
         if entrada == "":
@@ -57,7 +61,6 @@ def leer_opcion_valida(mensaje, opciones):
 
 
 def leer_numero_rango(mensaje, minimo, maximo):
-    # pide un entero y revisa con isdigit() que sea numero y este en rango
     while True:
         dato = input(mensaje).strip()
         if not dato.isdigit():
@@ -78,7 +81,7 @@ def activar_beacon(puntos, energia):
     print("3) Objetos Perdidos")
     resp = leer_numero_rango("Opcion (1-3): ", 1, 3)
     if resp == 1:
-        print("Correcto! +35 puntos")
+        print("Correcto! +35 puntos y +1 de energia")
         puntos += 35
         energia += 1
     else:
@@ -99,9 +102,15 @@ def activar_colaboracion(equipo, puntos):
     for i in range(len(candidatos)):
         print(i + 1, candidatos[i])
     sel = leer_numero_rango("A quien invitas? (1-4): ", 1, len(candidatos))
-    equipo.append(candidatos[sel - 1])
-    puntos += 30
-    print("Se unio:", candidatos[sel - 1])
+    elegido = candidatos[sel - 1]
+
+    if elegido in equipo:
+        print("[!]", elegido, "ya esta en tu equipo. +15 puntos por sinergia")
+        puntos += 15
+    else:
+        equipo.append(elegido)
+        puntos += 30
+        print("[+] Se unio:", elegido, "(+30 puntos)")
     return equipo, puntos
 
 
@@ -115,7 +124,10 @@ def jugar():
 
     while energia > 0:
         mostrar_dashboard(mapa, fila, col, energia, puntos, equipo)
-        mov = leer_opcion_valida("Movimiento (W/A/S/D): ", ["W", "A", "S", "D"])
+        mov = leer_opcion_valida("Movimiento (W/A/S/D/Q): ", ["W", "A", "S", "D", "Q"])
+
+        if mov == "Q":
+            break
 
         nueva_fila = fila
         nueva_col = col
@@ -139,18 +151,22 @@ def jugar():
         casilla = mapa[fila][col]
         if casilla == "B":
             puntos, energia = activar_beacon(puntos, energia)
+            mapa[fila][col] = "."
         elif casilla == "C":
             equipo, puntos = activar_colaboracion(equipo, puntos)
+            mapa[fila][col] = "."
         elif casilla == "R":
             perdida = random.randint(2, 3)
             energia -= perdida
             print("\n>>> RUIDO DE CHATS: pierdes", perdida, "de energia")
+            mapa[fila][col] = "."
         elif casilla == "M":
             if puntos >= 100 and len(equipo) >= 2:
                 print("\nVICTORIA! Mision Talkeo! completada")
                 return
             else:
                 print("\nAun no cumples los requisitos para presentar.")
+                print("Puntos:", puntos, "/ 100  Aliados:", len(equipo), "/ 2")
 
     print("\nTe quedaste sin energia. Fin de la partida.")
 
@@ -159,18 +175,20 @@ mostrar_reglas()
 jugar()
 
 # ==============================================================================
-# BITACORA - QUE OCURRIO CON ESTA VERSION (v0.3)
+# BITACORA - QUE OCURRIO CON ESTA VERSION (v0.4)
 # ------------------------------------------------------------------------------
-# - Se crearon leer_opcion_valida() y leer_numero_rango(). Ya no se cierra el
-#   programa con ValueError o IndexError al escribir letras, vacios o numeros
-#   fuera de la lista de candidatos. Probado con "abc", "", "0", "7" y simbolos.
-# - Las teclas que no son WASD ya no gastan turno, simplemente se vuelve a pedir.
-# - Sigue pendiente: los Beacons y Espacios C no se vacian despues de usarse
-#   (puntos infinitos), se puede invitar a la misma carrera dos veces y contar
-#   como 2 aliados, no hay forma de salir con Q, y el Beacon siempre hace la
-#   misma pregunta.
-# - Se noto que al jugar varias veces la pregunta repetida se vuelve aburrida y
-#   que ganar es muy facil por culpa de los aliados repetidos.
-# SIGUIENTE PASO: limpiar las casillas usadas, evitar aliados duplicados y
-# agregar la opcion de salir.
+# - Ahora las casillas B, C y R se convierten en "." despues de usarlas, asi que
+#   ya no se pueden repetir para sacar puntos infinitos.
+# - Si se invita a la misma carrera dos veces, ya no cuenta como aliado nuevo
+#   (solo da +15). Se usa "in" para revisar la lista del equipo.
+# - Se agrego la opcion Q para salir de la partida.
+# - ERROR NUEVO: al presionar Q el programa imprime "Te quedaste sin energia",
+#   pero el jugador si tenia energia. Es porque el mensaje final se imprime
+#   siempre despues del ciclo, sin importar por que termino.
+# - Al ganar se usa "return" y se sale de golpe, sin pantalla ni resumen final.
+# - Ahora que las casillas se limpian, el mapa tiene pocos eventos y el Beacon
+#   siempre hace la misma pregunta; se vuelve repetitivo. Tambien la casilla
+#   inicial se sigue viendo como [ P] cuando el jugador ya se movio.
+# SIGUIENTE PASO: usar una variable "victoria" para el desenlace, agregar mas
+# eventos de Beacon con random, jugar varias partidas y mejorar la portada.
 # ==============================================================================
